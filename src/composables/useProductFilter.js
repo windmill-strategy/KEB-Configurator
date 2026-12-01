@@ -2,6 +2,12 @@ import { ref, computed, watch, nextTick } from "vue";
 import Papa from "papaparse";
 import { STEPS, VOLT_COL_MAP, POWER_COL_MAP } from "@/data/steps";
 
+const HEATSINK_ORDER = [
+  "air-cooled / panel-mount",
+  "air-cooled / push-through-mount",
+  "air-cooled (convection) / push-through-mount",
+];
+
 export function useProductFilter() {
   const state = ref("loading");
   const allProducts = ref([]);
@@ -81,7 +87,13 @@ export function useProductFilter() {
       case "heatsink":
         return unique("Heatsink")
           .filter((x) => !x.toLowerCase().includes("oil"))
-          .sort();
+          .sort((a, b) => {
+            const rank = (x) => {
+              const i = HEATSINK_ORDER.indexOf(x);
+              return i === -1 ? HEATSINK_ORDER.length : i;
+            };
+            return rank(a) - rank(b) || a.localeCompare(b);
+          });
       case "overload":
         return unique("Rated_kHz").sort(
           (a, b) => parseFloat(a) - parseFloat(b),

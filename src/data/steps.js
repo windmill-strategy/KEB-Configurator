@@ -11,7 +11,7 @@ export const STEPS = [
   },
   {
     id: "type",
-    label: "Select Type",
+    label: "Select Drive Type",
     desc: "Choose the drive platform.",
   },
   {
